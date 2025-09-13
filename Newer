@@ -1,0 +1,67 @@
+// Import Firebase SDKs
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// Your Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyD8XSobMjOQFXx31j4vxvO-jVKKzrMfSvI",
+  authDomain: "quitanything.firebaseapp.com",
+  projectId: "quitanything",
+  storageBucket: "quitanything.firebasestorage.app",
+  messagingSenderId: "666979431544",
+  appId: "1:666979431544:web:97e5fb29eed1b0a1afe98d"
+};
+
+// Init Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// --- SIGNUP ---
+async function signup() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+
+    // Create a streak record in Firestore
+    await setDoc(doc(db, "users", user.uid), {
+      streak: 0,
+      lastUpdated: new Date().toISOString(),
+    });
+
+    alert("Signup successful! You can now log in.");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+// --- LOGIN ---
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+
+    alert("Login successful! Welcome back.");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+// --- LOGOUT ---
+function logout() {
+  signOut(auth).then(() => {
+    alert("Logged out successfully.");
+  });
+}
+
+// Hook up buttons
+document.getElementById("signupBtn").addEventListener("click", signup);
+document.getElementById("loginBtn").addEventListener("click", login);
+document.getElementById("logoutBtn").addEventListener("click", logout);
